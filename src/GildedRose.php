@@ -23,39 +23,50 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if ($item->name != self::AGED_BRIE and $item->name != self::BACKSTAGE_PASS) {
-                if ($item->name != self::SULFURAS) {
-                    $this->decreaseQuality($item);
-                }
-            } else {
-                $this->increaseQuality($item);
-                if ($item->name == self::BACKSTAGE_PASS) {
-                    if ($item->sellIn < self::BACKSTAGE_DOUBLE_BELOW) {
-                        $this->increaseQuality($item);
-                    }
-                    if ($item->sellIn < self::BACKSTAGE_TRIPLE_BELOW) {
-                        $this->increaseQuality($item);
-                    }
-                }
-            }
+            $this->updateItem($item);
+        }
+    }
 
-            if ($item->name != self::SULFURAS) {
-                $item->sellIn = $item->sellIn - 1;
-            }
+    private function updateItem(Item $item): void
+    {
+        match ($item->name) {
+            self::SULFURAS => null,
+            self::AGED_BRIE => $this->updateAgedBrie($item),
+            self::BACKSTAGE_PASS => $this->updateBackstagePass($item),
+            default => $this->updateNormalItem($item),
+        };
+    }
 
-            if ($item->sellIn < 0) {
-                if ($item->name != self::AGED_BRIE) {
-                    if ($item->name != self::BACKSTAGE_PASS) {
-                        if ($item->name != self::SULFURAS) {
-                            $this->decreaseQuality($item);
-                        }
-                    } else {
-                        $item->quality = self::MIN_QUALITY;
-                    }
-                } else {
-                    $this->increaseQuality($item);
-                }
-            }
+    private function updateNormalItem(Item $item): void
+    {
+        $this->decreaseQuality($item);
+        $item->sellIn = $item->sellIn - 1;
+        if ($item->sellIn < 0) {
+            $this->decreaseQuality($item);
+        }
+    }
+
+    private function updateAgedBrie(Item $item): void
+    {
+        $this->increaseQuality($item);
+        $item->sellIn = $item->sellIn - 1;
+        if ($item->sellIn < 0) {
+            $this->increaseQuality($item);
+        }
+    }
+
+    private function updateBackstagePass(Item $item): void
+    {
+        $this->increaseQuality($item);
+        if ($item->sellIn < self::BACKSTAGE_DOUBLE_BELOW) {
+            $this->increaseQuality($item);
+        }
+        if ($item->sellIn < self::BACKSTAGE_TRIPLE_BELOW) {
+            $this->increaseQuality($item);
+        }
+        $item->sellIn = $item->sellIn - 1;
+        if ($item->sellIn < 0) {
+            $item->quality = self::MIN_QUALITY;
         }
     }
 
