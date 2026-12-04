@@ -174,4 +174,24 @@ final class GildedRoseTest extends TestCase
     {
         $this->assertState($this->updateOnce('Conjured Elixir of the Mongoose', 5, 10), 4, 8);
     }
+    
+    public function testNullItemIsRejected(): void
+    {
+        $app = new GildedRose([null]);
+
+        $this->expectException(\TypeError::class);
+        $app->updateQuality();
+    }
+
+    public function testNullInventoryIsRejectedAtConstruction(): void
+    {
+        $this->expectException(\TypeError::class);
+        new GildedRose(null);
+    }
+
+    public function testItemWithNullNameIsRejected(): void
+    {
+        $this->expectException(\TypeError::class);
+        new Item(null, 5, 10);
+    }
 }
